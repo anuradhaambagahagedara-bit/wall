@@ -1,19 +1,23 @@
+
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Comment as CommentType } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { formatDistanceToNow } from 'date-fns';
 import { Button } from './ui/button';
 import { VoteButtons } from './vote-buttons';
 import { MessageSquare, ShieldAlert } from 'lucide-react';
-import { Separator } from './ui/separator';
 import { ModerationDialog } from './moderation-dialog';
 
 export function Comment({ comment }: { comment: CommentType }) {
   const [showReply, setShowReply] = useState(false);
-  const [isModerationOpen, setIsModerationOpen] = useState(false);
-  const timeAgo = formatDistanceToNow(comment.createdAt, { addSuffix: true });
+  const [timeAgo, setTimeAgo] = useState('');
+
+  useEffect(() => {
+    setTimeAgo(formatDistanceToNow(comment.createdAt, { addSuffix: true }));
+  }, [comment.createdAt]);
+
 
   return (
     <div className="flex gap-3">
@@ -24,7 +28,7 @@ export function Comment({ comment }: { comment: CommentType }) {
       <div className="flex-grow">
         <div className="flex items-center gap-2 text-sm">
           <span className="font-semibold">{comment.author.name}</span>
-          <span className="text-muted-foreground">• {timeAgo}</span>
+          {timeAgo && <span className="text-muted-foreground">• {timeAgo}</span>}
         </div>
         <p className="text-sm text-foreground/90 mt-1">{comment.content}</p>
         <div className="flex items-center gap-1 mt-2">

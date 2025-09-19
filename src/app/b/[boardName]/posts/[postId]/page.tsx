@@ -1,3 +1,6 @@
+
+"use client";
+
 import { notFound } from 'next/navigation';
 import { Header } from '@/components/layout/header';
 import { getPostById, getCommentsByPostId, getCommunityByName } from '@/lib/data';
@@ -10,6 +13,7 @@ import { MessageSquare, Link as LinkIcon } from 'lucide-react';
 import Image from 'next/image';
 import { CommentSection } from '@/components/comment-section';
 import { CommunitySidebar } from '@/components/community-sidebar';
+import { useEffect, useState } from 'react';
 
 type PostPageProps = {
   params: {
@@ -19,7 +23,14 @@ type PostPageProps = {
 };
 
 export default function PostPage({ params }: PostPageProps) {
+  const [timeAgo, setTimeAgo] = useState('');
   const post = getPostById(params.postId);
+
+  useEffect(() => {
+    if (post) {
+      setTimeAgo(formatDistanceToNow(post.createdAt, { addSuffix: true }));
+    }
+  }, [post]);
 
   if (!post || post.community.name !== params.boardName) {
     notFound();
@@ -27,7 +38,6 @@ export default function PostPage({ params }: PostPageProps) {
   
   const community = getCommunityByName(params.boardName);
   const comments = getCommentsByPostId(params.postId);
-  const timeAgo = formatDistanceToNow(post.createdAt, { addSuffix: true });
 
   const renderContent = () => {
     switch (post.type) {
@@ -79,7 +89,7 @@ export default function PostPage({ params }: PostPageProps) {
                         </Link>
                         <span>•</span>
                         <span>Posted by <Link href={`/user/${post.author.name}`} className="hover:underline">u/{post.author.name}</Link></span>
-                        <span>{timeAgo}</span>
+                        {timeAgo && <span>{timeAgo}</span>}
                       </div>
                       <h1 className="font-headline text-2xl font-semibold leading-tight mt-2">{post.title}</h1>
                     </CardHeader>

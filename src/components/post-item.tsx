@@ -1,3 +1,6 @@
+
+"use client";
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { MessageSquare, Link as LinkIcon } from 'lucide-react';
@@ -5,15 +8,19 @@ import type { Post } from '@/lib/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { VoteButtons } from './vote-buttons';
-import { Badge } from './ui/badge';
 import { formatDistanceToNow } from 'date-fns';
+import { useEffect, useState } from 'react';
 
 type PostItemProps = {
   post: Post;
 };
 
 export function PostItem({ post }: PostItemProps) {
-  const timeAgo = formatDistanceToNow(post.createdAt, { addSuffix: true });
+  const [timeAgo, setTimeAgo] = useState('');
+
+  useEffect(() => {
+    setTimeAgo(formatDistanceToNow(post.createdAt, { addSuffix: true }));
+  }, [post.createdAt]);
 
   const renderContent = () => {
     switch (post.type) {
@@ -60,7 +67,7 @@ export function PostItem({ post }: PostItemProps) {
               </Link>
               <span>•</span>
               <span>Posted by <Link href={`/user/${post.author.name}`} className="hover:underline">u/{post.author.name}</Link></span>
-              <span>{timeAgo}</span>
+              {timeAgo && <span>{timeAgo}</span>}
             </div>
             <h2 className="font-headline text-xl font-semibold leading-tight mt-1">
               <Link href={`/b/${post.community.name}/posts/${post.id}`} className="hover:underline">
